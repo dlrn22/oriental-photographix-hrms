@@ -1,0 +1,28 @@
+{
+	"name": "oriental-photographix-hrms",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"dev": "node --watch --env-file=.env backend/index",
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/BradLance2025/Oriental-Photographix-HRMS.git"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"type": "module",
+	"bugs": {
+		"url": "https://github.com/BradLance2025/Oriental-Photographix-HRMS/issues"
+	},
+	"homepage": "https://github.com/BradLance2025/Oriental-Photographix-HRMS#readme",
+	"dependencies": {
+		"dotenv": "^16.5.0",
+		"express": "^5.1.0",
+		"mongodb": "^6.16.0",
+		"mongoose": "^8.15.1"
+	}
+}
