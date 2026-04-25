@@ -1,26 +1,22 @@
 // frontend/src/firebase.js
 
-import { connectAuthEmulator, getAuth } from "firebase/auth"; // Ensure connectAuthEmulator is imported
+import { getAuth } from 'firebase/auth'; // Ensure connectAuthEmulator is imported
 
-import { getStorage } from "firebase/storage";
-import { initializeApp } from "firebase/app";
+import { getStorage } from 'firebase/storage';
+import { initializeApp } from 'firebase/app';
+
+console.log(import.meta.env);
 
 // Your web app's Firebase configuration (REPLACE WITH YOUR ACTUAL VALUES)
 // Ensure projectId matches the one in your backend/.env
 const firebaseConfig = {
-	apiKey: "AIzaSyDmUZbZzjqitykqGhPYVSMD1WLSZW1OYOY",
-
-	authDomain: "capstone2025-9bda5.firebaseapp.com",
-
-	projectId: "capstone2025-9bda5",
-
-	storageBucket: "capstone2025-9bda5.firebasestorage.app",
-
-	messagingSenderId: "964624534026",
-
-	appId: "1:964624534026:web:f8160cf9bf2890024dadf3",
-
-	//measurementId: "G-V79T445H4P",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initialize Firebase App
@@ -41,10 +37,10 @@ if (window.location.hostname === "localhost") {
 } */
 
 // NEW DEBUG LOG: Inspect the auth instance itself after potential emulator connection
-console.log("DEBUG: Firebase Auth instance after connectAuthEmulator:", auth);
+console.log('DEBUG: Firebase Auth instance after connectAuthEmulator:', auth);
 
 // Get Firebase Storage instance
 const storage = getStorage(app);
-console.log("Frontend: Firebase initialized.");
+console.log('Frontend: Firebase initialized.');
 
 export { app, auth, storage };
