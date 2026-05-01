@@ -41,6 +41,11 @@ const CompleteProfile = () => {
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
+    if (e.target.name === "contactNumber") {
+      const value = e.target.value.replace(/\D/g, "");
+      setFormData({ ...formData, contactNumber: value });
+      return;
+    }
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -50,6 +55,15 @@ const CompleteProfile = () => {
       if (!value || value.trim() === "") {
         newErrors[key] = "This field is required";
       }
+    }
+
+    if (formData.contactNumber && formData.contactNumber.length !== 10) {
+      newErrors.contactNumber = "Contact number must be 10 digits.";
+    } else if (
+      formData.contactNumber &&
+      !formData.contactNumber.startsWith("9")
+    ) {
+      newErrors.contactNumber = "Contact number must start with 9.";
     }
 
     if (formData.birthdate) {
@@ -163,11 +177,16 @@ const CompleteProfile = () => {
                 value={formData.contactNumber}
                 onChange={handleChange}
                 required
-                className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                className={`border-0 focus-visible:ring-0 focus-visible:ring-offset-0 ${errors.contactNumber ? "border border-red-500" : ""}`}
                 placeholder="9XXXXXXXXX"
                 maxLength={10}
               />
             </div>
+            {errors.contactNumber && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.contactNumber}
+              </p>
+            )}
           </div>
           <div>
             <Label>Birthdate</Label>

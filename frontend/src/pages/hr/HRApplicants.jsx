@@ -25,6 +25,42 @@ const HRApplicants = () => {
   const [applicants, setApplicants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
+  const handleSort = (key) => {
+    setSortConfig((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
+        : { key, direction: "asc" },
+    );
+  };
+
+  const getSortedApplicants = () => {
+    if (!sortConfig.key) return applicants;
+    return [...applicants].sort((a, b) => {
+      let aVal =
+        sortConfig.key === "appliedOn"
+          ? new Date(a.appliedOn)
+          : (a[sortConfig.key] || "").toLowerCase();
+      let bVal =
+        sortConfig.key === "appliedOn"
+          ? new Date(b.appliedOn)
+          : (b[sortConfig.key] || "").toLowerCase();
+      if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
+      if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
+      return 0;
+    });
+  };
+
+  const SortIcon = ({ colKey }) => {
+    if (sortConfig.key !== colKey)
+      return <span className="ml-1 text-blue-700 opacity-40">↕</span>;
+    return (
+      <span className="ml-1 text-blue-900">
+        {sortConfig.direction === "asc" ? "↑" : "↓"}
+      </span>
+    );
+  };
 
   const params = useParams();
 
@@ -98,17 +134,30 @@ const HRApplicants = () => {
                 </TableCaption>
                 <TableHeader className="bg-blue-300 hover:bg-blue-300">
                   <TableRow>
-                    <TableHead className="text-blue-900">Name</TableHead>
-                    <TableHead className="text-blue-900">Position</TableHead>
+                    <TableHead
+                      className="text-blue-900 cursor-pointer select-none"
+                      onClick={() => handleSort("name")}
+                    >
+                      Name <SortIcon colKey="name" />
+                    </TableHead>
+                    <TableHead
+                      className="text-blue-900 cursor-pointer select-none"
+                      onClick={() => handleSort("positionApplied")}
+                    >
+                      Position <SortIcon colKey="positionApplied" />
+                    </TableHead>
                     <TableHead className="text-blue-900">Email</TableHead>
                     <TableHead className="text-blue-900">Status</TableHead>
-                    <TableHead className="text-right text-blue-900">
-                      Applied On
+                    <TableHead
+                      className="text-right text-blue-900 cursor-pointer select-none"
+                      onClick={() => handleSort("appliedOn")}
+                    >
+                      Applied On <SortIcon colKey="appliedOn" />
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {applicants.map((applicant, index) => (
+                  {getSortedApplicants().map((applicant, index) => (
                     <TableRow
                       key={applicant.id}
                       className={
