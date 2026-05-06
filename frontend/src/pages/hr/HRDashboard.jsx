@@ -30,6 +30,8 @@ const HRDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   const handleSort = (key) => {
     setSortConfig((prev) =>
@@ -37,6 +39,7 @@ const HRDashboard = () => {
         ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
         : { key, direction: "asc" },
     );
+    setCurrentPage(1);
   };
 
   const getSortedApplicants = () => {
@@ -55,6 +58,14 @@ const HRDashboard = () => {
       return 0;
     });
   };
+
+  const getPaginatedApplicants = () => {
+    const sorted = getSortedApplicants();
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return sorted.slice(start, start + ITEMS_PER_PAGE);
+  };
+
+  const totalPages = Math.ceil(applicants.length / ITEMS_PER_PAGE);
 
   const SortIcon = ({ colKey }) => {
     if (sortConfig.key !== colKey)
@@ -199,60 +210,114 @@ const HRDashboard = () => {
                 No new applicants found.
               </p>
             ) : (
-              <Table>
-                <TableCaption>
-                  A list of new applicants with pending status.
-                </TableCaption>
-                <TableHeader className="bg-blue-300 hover:bg-blue-300">
-                  <TableRow>
-                    <TableHead
-                      className="text-blue-900 cursor-pointer select-none"
-                      onClick={() => handleSort("name")}
-                    >
-                      Name <SortIcon colKey="name" />
-                    </TableHead>
-                    <TableHead
-                      className="text-blue-900 cursor-pointer select-none"
-                      onClick={() => handleSort("positionApplied")}
-                    >
-                      Position <SortIcon colKey="positionApplied" />
-                    </TableHead>
-                    <TableHead className="text-blue-900">Email</TableHead>
-                    <TableHead
-                      className="text-right text-blue-900 cursor-pointer select-none"
-                      onClick={() => handleSort("appliedOn")}
-                    >
-                      Applied On <SortIcon colKey="appliedOn" />
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {getSortedApplicants().map((applicant, index) => (
-                    <TableRow
-                      key={applicant.id}
-                      className={
-                        index % 2 === 0
-                          ? "bg-white hover:bg-gray-200 "
-                          : "bg-blue-100 hover:bg-blue-200 "
-                      }
-                    >
-                      <TableCell className="font-medium">
-                        <Link
-                          to={`/hr/applicant/${applicant.id}`}
-                          className="text-blue-600 hover:underline cursor-pointer"
-                        >
-                          {applicant.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{applicant.positionApplied}</TableCell>
-                      <TableCell>{applicant.email}</TableCell>
-                      <TableCell className="text-right">
-                        {new Date(applicant.appliedOn).toLocaleDateString()}
-                      </TableCell>
+              <>
+                <Table>
+                  <TableCaption>
+                    A list of new applicants with pending status.
+                  </TableCaption>
+                  <TableHeader className="bg-blue-300 hover:bg-blue-300">
+                    <TableRow>
+                      <TableHead
+                        className="text-blue-900 cursor-pointer select-none"
+                        onClick={() => handleSort("name")}
+                      >
+                        Name <SortIcon colKey="name" />
+                      </TableHead>
+                      <TableHead
+                        className="text-blue-900 cursor-pointer select-none"
+                        onClick={() => handleSort("positionApplied")}
+                      >
+                        Position <SortIcon colKey="positionApplied" />
+                      </TableHead>
+                      <TableHead className="text-blue-900">Email</TableHead>
+                      <TableHead
+                        className="text-right text-blue-900 cursor-pointer select-none"
+                        onClick={() => handleSort("appliedOn")}
+                      >
+                        Applied On <SortIcon colKey="appliedOn" />
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {getPaginatedApplicants().map((applicant, index) => (
+                      <TableRow
+                        key={applicant.id}
+                        className={
+                          index % 2 === 0
+                            ? "bg-white hover:bg-gray-200 "
+                            : "bg-blue-100 hover:bg-blue-200 "
+                        }
+                      >
+                        <TableCell className="font-medium">
+                          <Link
+                            to={`/hr/applicant/${applicant.id}`}
+                            className="text-blue-600 hover:underline cursor-pointer"
+                          >
+                            {applicant.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{applicant.positionApplied}</TableCell>
+                        <TableCell>{applicant.email}</TableCell>
+                        <TableCell className="text-right">
+                          {new Date(applicant.appliedOn).toLocaleDateString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between mt-4 px-2">
+                    <span className="text-sm text-gray-500">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => setCurrentPage(1)}
+                        disabled={currentPage === 1}
+                        className="px-2 py-1 text-sm rounded border disabled:opacity-40 hover:bg-blue-100"
+                      >
+                        «
+                      </button>
+                      <button
+                        onClick={() => setCurrentPage((p) => p - 1)}
+                        disabled={currentPage === 1}
+                        className="px-3 py-1 text-sm rounded border disabled:opacity-40 hover:bg-blue-100"
+                      >
+                        ‹
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (page) => (
+                          <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`px-3 py-1 text-sm rounded border ${
+                              currentPage === page
+                                ? "bg-blue-600 text-white border-blue-600"
+                                : "hover:bg-blue-100"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ),
+                      )}
+                      <button
+                        onClick={() => setCurrentPage((p) => p + 1)}
+                        disabled={currentPage === totalPages}
+                        className="px-3 py-1 text-sm rounded border disabled:opacity-40 hover:bg-blue-100"
+                      >
+                        ›
+                      </button>
+                      <button
+                        onClick={() => setCurrentPage(totalPages)}
+                        disabled={currentPage === totalPages}
+                        className="px-2 py-1 text-sm rounded border disabled:opacity-40 hover:bg-blue-100"
+                      >
+                        »
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </CardContent>
         </Card>
