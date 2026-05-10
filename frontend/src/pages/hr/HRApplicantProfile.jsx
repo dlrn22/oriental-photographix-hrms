@@ -222,7 +222,7 @@ const HRApplicantProfile = () => {
 
             {/* Interview Scheduling */}
 
-            {!["hired", "rejected"].includes(status) && (
+            {status === "interview" && (
               <div>
                 <h3 className="font-semibold text-gray-700">
                   Schedule Interview
@@ -231,6 +231,7 @@ const HRApplicantProfile = () => {
                 <input
                   type="datetime-local"
                   value={interviewDate}
+                  min={new Date().toISOString().slice(0, 16)}
                   onChange={(e) => setInterviewDate(e.target.value)}
                   className="border p-2 rounded w-full"
                 />
@@ -261,21 +262,7 @@ const HRApplicantProfile = () => {
 
             <div className="space-x-2">
               <Button className="mt-2" onClick={() => updateStatus(status)}>
-                Save
-              </Button>
-
-              <Button
-                className="bg-green-600 hover:bg-green-700 text-white"
-                onClick={() => updateStatus("Hired")}
-              >
-                Approve
-              </Button>
-
-              <Button
-                className="bg-red-600 hover:bg-red-700 text-white"
-                onClick={() => updateStatus("Rejected")}
-              >
-                Reject
+                Update
               </Button>
             </div>
           </CardFooter>
